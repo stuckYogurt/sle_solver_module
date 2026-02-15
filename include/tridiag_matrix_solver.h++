@@ -13,7 +13,6 @@ class Responce;
 template<typename T>
 Response<T> solve_triag(Matrix<T>& A, std::vector<T>& d) {
     auto n = d.size();
-    std::cout << A(1,1) << std::endl;
 
     auto a = [&A](size_t i) { return A(i, i-1); };
     auto b = [&A](size_t i) { return A(i, i); };
@@ -35,6 +34,9 @@ Response<T> solve_triag(Matrix<T>& A, std::vector<T>& d) {
     for (size_t i = n-1; i>0; i--) {
         x[i-1] = p[i] * x[i] + q[i];
     }
+
+//    copy(p.begin(), p.end(), std::ostream_iterator<double>(std::cout, ", "));
+//    copy(q.begin(), q.end(), std::ostream_iterator<double>(std::cout, ", "));
 
     return {x, SolverStatus::Success};
 }
