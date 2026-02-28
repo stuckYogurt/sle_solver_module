@@ -1,10 +1,7 @@
 #include <iostream>
 #include <MatrixSolver.h++>
+#include <MatrixTypes/Matrix.h++>
 
-template<typename T>
-std::ostream operator<<(std::ostream os, std::vector<T> vec) {
-
-}
 
 int main() {
     const int n = 15;

@@ -9,7 +9,7 @@
 #include <utility>
 #include <initializer_list>
 
-#include <Matrix.h++>
+#include <MatrixTypes/Matrix.h++>
 #include <Response.h++>
 #include <tridiag_matrix_solver.h++>
 
