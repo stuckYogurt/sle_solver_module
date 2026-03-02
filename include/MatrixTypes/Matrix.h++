@@ -20,11 +20,9 @@ public:
     Matrix() = delete;
 
     // Empty matrix
-    Matrix(std::pair<T,T> dims) : m_(dims.first) {
-        for (auto& i : m_) {
-            i->reserve(dims.second);
-        }
-    }
+    Matrix(std::pair<size_t, size_t> dims) : n(dims.first), m(dims.second) {}
+
+    Matrix(size_t n, size_t m) : n(n), m(m), m_(n) {}
 
     Matrix(const std::vector<std::vector<T>>& x) : m_(x) {
         n = m_.size();
@@ -42,6 +40,16 @@ public:
         else m = 0;
     }
 
+    void zero() {
+        m_.resize(n);
+        for (auto& i : m_) {
+            i.resize(m);
+            for (auto& j : i) {
+                j = 0;
+            }
+        }
+    }
+
     [[nodiscard]] std::pair<size_t, size_t> dimensions() const {
         return {n, m};
     }
@@ -54,7 +62,11 @@ public:
         return m_[i][j];
     }
 
-    std::vector<T> operator*(std::vector<T>& b) {
+    virtual void change(size_t i, size_t j, T val) {
+        m_[i][j] = val;
+    }
+
+    std::vector<T> operator*(const std::vector<T>& b) const {
         if (m != b.size()) {
             throw std::invalid_argument("Vectors must have the same size");
         }
@@ -71,6 +83,7 @@ public:
 
             result.emplace_back(tmp);
         }
+        return result;
     }
 };
 

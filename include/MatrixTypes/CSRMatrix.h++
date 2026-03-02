@@ -6,6 +6,7 @@
 #define SLE_SOLVER_MODULE_CSRMATRIX_H
 
 #include "Matrix.h++"
+#include <vector>
 
 
 template<typename T>
@@ -19,13 +20,15 @@ private:
 
 
 public:
-    CSR() : Matrix<T>(std::pair(3, 0)),
-            v(this->m_[0]),
-            c(this->m_[0]),
-            r(this->m_[0]) {}
+    CSR() = delete;
 
     // number of columns can't be deduced by vcr alone, n is provided
-    CSR(std::vector<T>& v, std::vector<T>& c, std::vector<T>& r, size_t n) : CSR(), Matrix<T>::n(n) {
+    CSR(std::vector<T>& v, std::vector<T>& c, std::vector<T>& r, size_t n) :
+        Matrix<T>(std::pair(n, r.size())),
+        v(this->m_[0]),
+        c(this->m_[1]),
+        r(this->m_[2])
+    {
         this->v.emplace_back(v.begin(), v.end());
         this->c.emplace_back(c.begin(), c.end());
         this->r.emplace_back(r.begin(), r.end());
@@ -35,21 +38,26 @@ public:
 
     }
 
-    CSR(Matrix<T>& matrix) : CSR(), Matrix<T>::n(matrix.dimensions().first), Matrix<T>::m(matrix.dimensions().second), N(0) {
-        r.reserve(this->m+1);
+    CSR(const Matrix<T>& matrix) : Matrix<T>(3, matrix.dimensions().second),
+                             v(this->m_[0]),
+                             c(this->m_[1]),
+                             r(this->m_[2]),
+                             N(0)
+    {
+        this->n = matrix.dimensions().first;
+        r.reserve(this->n+1);
         for (size_t i = 0; i < this->n; i++) {
-            for (size_t j = 0; j < this->m; j++) {
-                if (matrix[i][j] != 0) {
-                    if (r.size() < i) {
-                        r.emplace_back(N);
-                    }
+            r.emplace_back(N);
 
-                    v.emplace_back(matrix[i][j]);
-                    c.epmlace_back(j);
+            for (size_t j = 0; j < this->m; j++) {
+                if (matrix(i,j) != 0) {
+                    v.emplace_back(matrix(i, j));
+                    c.emplace_back(j);
                     N++;
                 }
             }
         }
+        r.emplace_back(N);
     }
 
     [[nodiscard]] std::pair<size_t, size_t> dimensions() const {
@@ -69,13 +77,10 @@ public:
         return r[i];
     }
 
-
-    [[nodiscard]] bool isSquare() const = delete;
-
     T operator()(size_t i, size_t j) const override {
-        for (size_t k = r(i); k < r(i+1); k++) {
-            if (c(k) == j) {
-                return v(k);
+        for (size_t k = r[i]; k < r[i+1]; k++) {
+            if (c[k] == j) {
+                return v[k];
             }
         }
         return 0;

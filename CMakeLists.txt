@@ -3,7 +3,8 @@ project(sle_solver_module)
 
 set(CMAKE_CXX_STANDARD 17)
 
-option(BUILD_TESTS "Build tests" OFF)
+option(BUILD_TESTS "Build tests" ON)
+option(BUILD_BENCHMARK "Build benchmark" ON)
 
 add_compile_options(-Wall -Wextra -Wpedantic -O2)
 
@@ -13,5 +14,6 @@ target_include_directories(sle_solver_module PUBLIC include)
 
 
 if (BUILD_TESTS)
-    add_subdirectory(tests/unit)
+    enable_testing()
+    add_subdirectory(tests)
 endif()
