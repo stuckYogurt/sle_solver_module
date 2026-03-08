@@ -1,58 +1,73 @@
-//
-// Created by  Владимир Малахов on 28.02.2026.
-//
 
 #ifndef SLE_SOLVER_MODULE_DENSEMATRIX_H
 #define SLE_SOLVER_MODULE_DENSEMATRIX_H
 
-#include "Matrix.h++"
+#include "array"
+#include "vector"
+#include <algorithm>
+#include <iterator>
 
-// Square matrix stored by non-zero diagonals
-template<typename T>
-class DenseMatrix : public Matrix<T> {
+struct dims_t {
+    size_t n;
+    size_t m;
+};
+
+template<typename T, size_t n, size_t m>
+class DenseMatrix {
 private:
-    size_t diag_count;
+    std::array<T, n*m> arr;
 public:
-    // Count of diagonals must be uneven for defined behaviour
-    DenseMatrix(const Matrix<T>& matrix, size_t diag_count)
-            : Matrix<T>(std::pair{diag_count, matrix.dimensions().second}),
-              diag_count(diag_count)
-    {
-        this->n = matrix.dimensions().first;
-        this->m = matrix.dimensions().second;
+    DenseMatrix() {
+        arr.fill(0);
+    };
 
-        int half = static_cast<int>(diag_count) / 2;
+    DenseMatrix(std::array<T, n*m>& x) {
+        std::copy(x.begin(), x.end(), arr.begin());
+    }
 
-        for (int d = -half; d <= half; ++d) {
-
-            size_t len;
-
-            if (d >= 0)
-                len = std::min(this->n, this->m - d);
-            else
-                len = std::min(this->n + d, this->m);
-
-            this->m_.emplace_back();
-            this->m_.back().reserve(len);
-
-            for (size_t k = 0; k < len; ++k) {
-                size_t i = (d >= 0) ? k : k - d;
-                size_t j = (d >= 0) ? k + d : k;
-
-                this->m_.back().emplace_back(matrix(i, j));
-            }
+    DenseMatrix(std::initializer_list<std::initializer_list<int>> init) {
+        size_t i = 0;
+        for (const auto& row : init) {
+            std::copy(row.begin(), row.end(), arr.begin() + i * m);
+            i++;
         }
+    }
+
+    [[nodiscard]] constexpr std::pair<size_t, size_t> dimensions() const {
+        return {n, m};
+    }
+
+    [[nodiscard]] bool isSquare() const {
+        return n == m && n > 0;
+    }
+
+    T& operator()(size_t i, size_t j) {
+        return arr[i*m + j];
     }
 
     T operator()(size_t i, size_t j) const {
-        auto diag = (signed)diag_count / 2 + (signed)j - (signed)i;
-        if (diag < 0 || diag >= diag_count) {
-            return 0;
-        }
-
-        return this->m_[diag][std::min(j, i)];
+        return arr[i*m + j];
     }
 
+    std::vector<T> operator*(const std::vector<T>& b) const {
+        if (m != b.size()) {
+            throw std::invalid_argument("Vectors must have the same size");
+        }
+
+        std::vector<T> result;
+        result.reserve(m);
+
+        T tmp;
+        for (size_t i = 0; i < n; i++) {
+            tmp = 0;
+            for (size_t j = 0; j < m; j++) {
+                tmp += operator()(i, j) * b[j];
+            }
+
+            result.emplace_back(tmp);
+        }
+        return result;
+    }
 
 };
 

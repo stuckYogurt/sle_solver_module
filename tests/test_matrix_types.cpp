@@ -1,27 +1,20 @@
-#include "../include/MatrixTypes/Matrix.h++"
 #include "../include/MatrixTypes/DenseMatrix.h++"
+#include "../include/MatrixTypes/DiagonalsMatrix.h++"
 #include "../include/MatrixTypes/Vector.h++"
 #include "../include/MatrixTypes/CSRMatrix.h++"
 
 #include <gtest/gtest.h>
 
 TEST(MatrixTypes, IsDefinitionCorrect) {
-    Matrix<double> A({
+    DenseMatrix<double, 5, 5> A({
         {2, 1, 0, 0, 0},
         {3, 1, 2, 0, 0},
         {0, 5, 2, 1, 0},
         {0, 0, 2, 1, 3},
         {0, 0, 0, 9, 8}});
 
-    DenseMatrix<double> A_dense(A, 3);
 
-    for (size_t i = 0; i < A.dimensions().first; i++) {
-        for (size_t j = 0; j < A.dimensions().second; j++) {
-            EXPECT_EQ(A(i,j), A_dense(i,j)) << "Definition of DenseMatrix is incorrect at (" << i << ", " << j << ")\n";
-        }
-    }
-
-    CSR<double> A_csr(A);
+    CSR<double, 5, 5> A_csr(A);
 
     for (size_t i = 0; i < A.dimensions().first; i++) {
         for (size_t j = 0; j < A.dimensions().second; j++) {
@@ -44,7 +37,7 @@ TEST(MatrixAlgebra, Vectors) {
 
     EXPECT_EQ(57, a*b) << "Scalar product of vecs is incorrect";
 
-    Matrix<double> EYE = {
+    DenseMatrix<double, 4,4> EYE = {
             {1, 0, 0, 0},
             {0, 1, 0, 0},
             {0, 0, 1, 0},
@@ -54,7 +47,7 @@ TEST(MatrixAlgebra, Vectors) {
     EXPECT_EQ(a, EYE*a);
     EXPECT_EQ(b, EYE*b);
 
-    Matrix<double> A({
+    DenseMatrix<double,4,4> A({
         {2, 1, 0, 0},
         {3, 1, 2, 0},
         {0, 5, 2, 1},

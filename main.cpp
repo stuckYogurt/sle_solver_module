@@ -1,23 +1,23 @@
 #include <iostream>
 #include <MatrixSolver.h++>
-#include <MatrixTypes/Matrix.h++>
+#include <MatrixTypes/DenseMatrix.h++>
 
 
 int main() {
-    const int n = 15;
-    // 2 on diagonal, -1 on off-diagonals
-    std::vector<std::vector<double>> data(n, std::vector<double>(n, 0));
-    for (int i = 0; i < n; ++i) {
-        data[i][i] = 2.0;
-        if (i > 0) data[i][i-1] = -1.0;
-        if (i < n-1) data[i][i+1] = -1.0;
-    }
-
-    Matrix<double> A(data);
-    std::vector<double> b(n, 1.0);
-
-    auto solve = MatrixSolver<double>(A, b);
-    auto resp = solve.solve(SolverMethod::TridiagMatrix);
+//    const int n = 15;
+//    // 2 on diagonal, -1 on off-diagonals
+//    std::vector<std::vector<double>> data(n, std::vector<double>(n, 0));
+//    for (int i = 0; i < n; ++i) {
+//        data[i][i] = 2.0;
+//        if (i > 0) data[i][i-1] = -1.0;
+//        if (i < n-1) data[i][i+1] = -1.0;
+//    }
+//
+//    Matrix<double> A(data);
+//    std::vector<double> b(n, 1.0);
+//
+//    auto solve = MatrixSolver<double>(A, b);
+//    auto resp = solve.solve(SolverMethod::TridiagMatrix);
 
 
     // x[i] = i*(n+1-i)/2
@@ -31,6 +31,6 @@ int main() {
 //        }
 //    }
 
-    copy(resp.yield.begin(), resp.yield.end(), std::ostream_iterator<double>(std::cout, ", "));
+//    copy(resp.yield.begin(), resp.yield.end(), std::ostream_iterator<double>(std::cout, ", "));
     return 0;
 }

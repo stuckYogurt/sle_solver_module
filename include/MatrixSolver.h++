@@ -9,19 +9,19 @@
 #include <utility>
 #include <initializer_list>
 
-#include <MatrixTypes/Matrix.h++>
+#include <MatrixTypes/DenseMatrix.h++>
 #include <Response.h++>
 #include <tridiag_matrix_solver.h++>
 
-template<typename T>
+template<typename T, class MType>
 class MatrixSolver {
 private:
-    Matrix<T>& A;
+    MType& A;
     std::vector<T>& b;
 
-    std::vector<T> answer;
+    Response<T> response;
 public:
-    MatrixSolver(Matrix<T>& A, std::vector<T>& b): A(A), b(b) {};
+    MatrixSolver(MType& A, std::vector<T>& b): A(A), b(b) {};
 
     Response<T> solve(SolverMethod method) {
         if (method == SolverMethod::TridiagMatrix && A.isSquare() && A.dimensions().first > 2) {

@@ -10,8 +10,8 @@
 template<typename T>
 class Responce;
 
-template<typename T>
-Response<T> solve_triag(Matrix<T>& A, std::vector<T>& d) {
+template<typename T, class MType>
+Response<T> solve_triag(MType& A, std::vector<T>& d) {
     auto n = d.size();
 
     auto a = [&A](size_t i) { return A(i, i-1); };

@@ -5,7 +5,6 @@
 #ifndef SLE_SOLVER_MODULE_VECTOR_H
 #define SLE_SOLVER_MODULE_VECTOR_H
 
-#include "Matrix.h++"
 
 template<typename T>
 std::vector<T> operator+(const std::vector<T>& a, const std::vector<T>& b) {

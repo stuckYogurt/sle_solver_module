@@ -5,51 +5,31 @@
 #ifndef SLE_SOLVER_MODULE_CSRMATRIX_H
 #define SLE_SOLVER_MODULE_CSRMATRIX_H
 
-#include "Matrix.h++"
+#include "DenseMatrix.h++"
 #include <vector>
 
 
-template<typename T>
-class CSR : public Matrix<T> {
+template<typename T, size_t n, size_t m>
+class CSR {
 private:
     size_t N; // number of non-zero values
 
-    std::vector<T>& v;
-    std::vector<T>& c;
-    std::vector<T>& r;
-
+    std::vector<T> v;
+    std::vector<T> c;
+    std::vector<T> r;
 
 public:
     CSR() = delete;
 
-    // number of columns can't be deduced by vcr alone, n is provided
-    CSR(std::vector<T>& v, std::vector<T>& c, std::vector<T>& r, size_t n) :
-        Matrix<T>(std::pair(n, r.size())),
-        v(this->m_[0]),
-        c(this->m_[1]),
-        r(this->m_[2])
+    CSR(std::vector<T>& v, std::vector<T>& c, std::vector<T>& r) : v(v), c(c), r(r), N(v.size()) {}
+
+    explicit CSR(const DenseMatrix<T, n, m>& matrix) : N(0)
     {
-        this->v.emplace_back(v.begin(), v.end());
-        this->c.emplace_back(c.begin(), c.end());
-        this->r.emplace_back(r.begin(), r.end());
-
-        N = v.size();
-        this->m = r.size() - 1;
-
-    }
-
-    CSR(const Matrix<T>& matrix) : Matrix<T>(3, matrix.dimensions().second),
-                             v(this->m_[0]),
-                             c(this->m_[1]),
-                             r(this->m_[2]),
-                             N(0)
-    {
-        this->n = matrix.dimensions().first;
-        r.reserve(this->n+1);
-        for (size_t i = 0; i < this->n; i++) {
+        r.reserve(n+1);
+        for (size_t i = 0; i < n; i++) {
             r.emplace_back(N);
 
-            for (size_t j = 0; j < this->m; j++) {
+            for (size_t j = 0; j < m; j++) {
                 if (matrix(i,j) != 0) {
                     v.emplace_back(matrix(i, j));
                     c.emplace_back(j);
@@ -60,8 +40,8 @@ public:
         r.emplace_back(N);
     }
 
-    [[nodiscard]] std::pair<size_t, size_t> dimensions() const {
-        return {this->n, this->m};
+    [[nodiscard]] dims_t dimensions() const {
+        return {n, m};
     }
 
 
@@ -77,7 +57,7 @@ public:
         return r[i];
     }
 
-    T operator()(size_t i, size_t j) const override {
+    T operator()(size_t i, size_t j) const {
         for (size_t k = r[i]; k < r[i+1]; k++) {
             if (c[k] == j) {
                 return v[k];
@@ -86,7 +66,17 @@ public:
         return 0;
     }
 
+    std::vector<T> operator*(const std::vector<T>& b) const {
+        std::vector<T> result(n, 0);
 
+        for (int i = 0; i < n; i++) {
+            for (int j = r[i]; j < r[i + 1]; j++) {
+                result[i] += v[j] * b[c[j]];
+            }
+        }
+
+        return result;
+    }
 
 
 };
