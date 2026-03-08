@@ -5,7 +5,7 @@
 #ifndef SLE_SOLVER_MODULE_TRIDIAG_MATRIX_SOLVER_H
 #define SLE_SOLVER_MODULE_TRIDIAG_MATRIX_SOLVER_H
 
-#include <MatrixSolver.h++>
+#include "MatrixSolver.h++"
 
 template<typename T>
 class Responce;

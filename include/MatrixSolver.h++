@@ -11,7 +11,7 @@
 
 #include <MatrixTypes/DenseMatrix.h++>
 #include <Response.h++>
-#include <tridiag_matrix_solver.h++>
+#include "solvers/tridiag_matrix_solver.h++"
 
 template<typename T, class MType>
 class MatrixSolver {

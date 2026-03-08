@@ -7,6 +7,8 @@ set(TEST_SOURCES
         test_matrix_types.cpp
 
 )
+add_compile_options(-Wall -Wextra -Wpedantic -O2)
+
 
 if (BUILD_BENCHMARK)
     add_executable(bench Dense_CSR_benchmark.cpp)

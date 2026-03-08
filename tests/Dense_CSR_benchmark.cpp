@@ -40,12 +40,12 @@ DenseMatrix<T, N, M> generate_dense(double zero_ratio)
     DenseMatrix<T, N, M> A;
 
     mt19937 gen(123);
-    uniform_real_distribution<T> val(-1.0, 1.0);
+    uniform_real_distribution<T> val(1., 15.0);
     uniform_real_distribution<double> prob(0.0, 1.0);
 
     for (size_t i = 0; i < N; i++)
         for (size_t j = 0; j < M; j++)
-            A(i,j) = (prob(gen) < zero_ratio) ? 0.0 : val(gen);
+            A(i,j) = (prob(gen) > zero_ratio) ? 0.0 : val(gen);
 
     return A;
 }
@@ -103,7 +103,7 @@ int main()
     out << "size,matrix_zero_ratio,vector_zero_ratio,dense,csr\n";
 
     vector<double> matrix_zeros;
-    for (size_t i = 1; i < 90; i++) {
+    for (size_t i = 0 ; i < 90; i++) {
         matrix_zeros.emplace_back((double)i/100);
     }
 

@@ -55,7 +55,7 @@ public:
         }
 
         std::vector<T> result;
-        result.reserve(m);
+        result.reserve(n);
 
         T tmp;
         for (size_t i = 0; i < n; i++) {
