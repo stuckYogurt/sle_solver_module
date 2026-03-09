@@ -78,6 +78,7 @@ TEST(QRSolverTest, SquareMatrix) {
     EXPECT_TRUE(vectors_approx_equal(x, expected));
 }
 
+
 // tall matrix (overdetermined) 4x3
 TEST(QRSolverTest, TallMatrix) {
     DenseMatrix<double, 4, 3> A = {{
