@@ -5,7 +5,7 @@ set(LIBS GTest::gtest_main)
 
 set(TEST_SOURCES
         test_matrix_types.cpp
-
+        test_matrix_transform.cpp
 )
 add_compile_options(-Wall -Wextra -Wpedantic -O2)
 

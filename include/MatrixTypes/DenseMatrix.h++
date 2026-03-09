@@ -6,6 +6,7 @@
 #include "vector"
 #include <algorithm>
 #include <iterator>
+#include <iostream>
 
 struct dims_t {
     size_t n;
@@ -30,6 +31,15 @@ public:
         for (const auto& row : init) {
             std::copy(row.begin(), row.end(), arr.begin() + i * m);
             i++;
+        }
+    }
+
+    // make eye matrix
+    void EYE() {
+        for (size_t i = 0; i < n; i++) {
+            for (size_t j = 0; j < m; j++) {
+                arr[m*i + j] = i == j ? 1 : 0;
+            }
         }
     }
 
@@ -69,6 +79,32 @@ public:
         return result;
     }
 
+    // placeholder for now, optimized solutions are to be implemented
+    template<size_t k>
+    DenseMatrix<T, n, k> operator*(const DenseMatrix<T, m, k>& rhs) const {
+        DenseMatrix<T, n, k> product;
+
+        for (size_t i = 0; i < n; i++) {
+            for (size_t j = 0; j < k; j++) {
+                double sum = 0.0;
+                for (size_t p = 0; p < m; p++) {
+                    sum += operator()(i, p) * rhs(p, j);
+                }
+                product(i, j) = sum;
+            }
+        }
+
+        return product;
+    }
+
+    void print() const {
+        for (size_t i = 0; i < n; i++) {
+            for (size_t j = 0; j < m; j++) {
+                std::cout << operator()(i,j) << " ";
+            }
+            std::cout << "\n";
+        }
+    }
 };
 
 #endif //SLE_SOLVER_MODULE_DENSEMATRIX_H

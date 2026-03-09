@@ -5,6 +5,7 @@
 #ifndef SLE_SOLVER_MODULE_VECTOR_H
 #define SLE_SOLVER_MODULE_VECTOR_H
 
+#include "cmath"
 
 template<typename T>
 std::vector<T> operator+(const std::vector<T>& a, const std::vector<T>& b) {
@@ -51,6 +52,16 @@ std::vector<T> operator*(const std::vector<T>& a, T b) {
 template<typename T>
 std::vector<T> operator*(T b, const std::vector<T>& a) {
     return a*b;
+}
+
+template<typename T>
+T norm(const std::vector<T>& v) {
+    T sum = 0;
+    for (auto val : v) {
+        sum += val * val;
+    }
+
+    return std::sqrt(sum);
 }
 
 
