@@ -33,7 +33,7 @@ private:
     }
 
 public:
-    QRHouseholder(DenseMatrix<T, n, m>& matrix) : R(matrix) {
+    QRHouseholder(const DenseMatrix<T, n, m>& matrix) : R(matrix) {
         Q.EYE();
 
         size_t kmax = std::min(n - 1, m);

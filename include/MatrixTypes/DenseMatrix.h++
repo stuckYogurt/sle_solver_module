@@ -26,7 +26,7 @@ public:
         std::copy(x.begin(), x.end(), arr.begin());
     }
 
-    DenseMatrix(std::initializer_list<std::initializer_list<int>> init) {
+    DenseMatrix(std::initializer_list<std::initializer_list<T>> init) {
         size_t i = 0;
         for (const auto& row : init) {
             std::copy(row.begin(), row.end(), arr.begin() + i * m);
@@ -86,7 +86,7 @@ public:
 
         for (size_t i = 0; i < n; i++) {
             for (size_t j = 0; j < k; j++) {
-                double sum = 0.0;
+                T sum = 0;
                 for (size_t p = 0; p < m; p++) {
                     sum += operator()(i, p) * rhs(p, j);
                 }
@@ -95,6 +95,17 @@ public:
         }
 
         return product;
+    }
+
+    DenseMatrix<T, m, n> transpose() const {
+        DenseMatrix<T, m, n> ret;
+
+        for (size_t i = 0; i < n; i++) {
+            for (size_t j = 0; j < m; j++) {
+                ret(j,i) = operator()(i,j);
+            }
+        }
+        return ret;
     }
 
     void print() const {
