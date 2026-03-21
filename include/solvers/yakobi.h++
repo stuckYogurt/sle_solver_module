@@ -16,9 +16,13 @@
 
 template<typename T, size_t n>
 class JacobiSolver : public IterativeSolver<T, n> {
+private:
+    std::vector<std::vector<T>> x_arr;
 public:
     JacobiSolver(const CSR<T, n, n> &A, const std::vector<T> &b, const std::vector<T>& x_0, bool enable_debug = false) :
-            IterativeSolver<T, n>(A, b, x_0, enable_debug) {}
+            IterativeSolver<T, n>(A, b, x_0, enable_debug) {
+        x_arr.emplace_back(x_0);
+    }
 
     void solve(double tol = 1e-6, int iter = 1000) {
         std::vector<double> x_new(n);
@@ -63,13 +67,27 @@ public:
             this->x = x_new;
             this->iterations ++;
 
-            if (residual_norm < tol) {
+            // --------
+            x_arr.emplace_back(x_new);
+            // --------
+
+            if (residual_norm - 1e-10 <= tol) {
                 this->converged = true;
                 std::cout << "Jacobi done with residual " << residual_norm << " < " << tol << "\n";
 
                 break;
             }
         }
+    }
+
+    T get_iters_before(double div = 1000) {
+        double first_err = abs_norm(this->x_0 - this->b);
+        auto target = first_err / div;
+
+        int i = 1;
+        for (; abs_norm(x_arr[i] - this->x) <= target; i++);
+
+        return i;
     }
 };
 

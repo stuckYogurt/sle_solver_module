@@ -57,6 +57,40 @@ public:
         std::cout << "Didn't succeed specified residual " << this->last_res << " > " << tol << "\n";
     }
 
+    void solve_by_sol(const std::vector<T>& sol, double tol = 1e-12, int iter = 1000, double tau = 1.0) {
+        const auto& v = this->A.get_v();
+        const auto& c = this->A.get_c();
+        const auto& r = this->A.get_r();
+
+        for (int k = 0; k < iter; ++k) {
+            auto iter_start_time = std::chrono::high_resolution_clock::now();
+
+            auto x_new = this->x + tau * (this->b - this->A * this->x);
+
+            auto iter_end_time = std::chrono::high_resolution_clock::now();
+
+//            std::vector<double> Ax_new = this->A * x_new;
+//            double residual_norm = norm((this->A * x_new - this->b));
+
+//            if (this->enable_debug) {
+//                this->err_history.push_back(residual_norm);
+//                this->time_history.push_back((iter_end_time - iter_start_time).count() + *(this->time_history.end() - 1));
+//            }
+
+            this->x = x_new;
+            this->iterations ++;
+//            this->last_res = residual_norm;
+
+            if (norm(x_new - sol) < tol) {
+                this->converged = true;
+                std::cout << "Simple iteration done with residual " << " < " << tol << "\n";
+                break;
+            }
+        }
+
+        std::cout << "Didn't succeed specified residual " << this->last_res << " > " << tol << "\n";
+    }
+
 };
 
 

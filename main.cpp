@@ -1,36 +1,49 @@
 #include <iostream>
 #include <MatrixSolver.h++>
 #include <MatrixTypes/DenseMatrix.h++>
+#include "include/MatrixTypes/CSRMatrix.h++"
+#include "include/solvers/yakobi.h++"
+#include "include/solvers/simple_iteration.h++"
+#include "include/MatrixTypes/Vector.h++"
+
+#include <fstream>
+#include <iomanip>
+
+template<typename T>
+void print_vec(const std::vector<T>& vec) {
+    for (auto q: vec) {
+        std::cout << q << " ";
+    }
+    std::cout << std::endl;
+}
 
 
+
+using T = double;
 int main() {
-//    const int n = 15;
-//    // 2 on diagonal, -1 on off-diagonals
-//    std::vector<std::vector<double>> data(n, std::vector<double>(n, 0));
-//    for (int i = 0; i < n; ++i) {
-//        data[i][i] = 2.0;
-//        if (i > 0) data[i][i-1] = -1.0;
-//        if (i < n-1) data[i][i+1] = -1.0;
-//    }
-//
-//    Matrix<double> A(data);
-//    std::vector<double> b(n, 1.0);
-//
-//    auto solve = MatrixSolver<double>(A, b);
-//    auto resp = solve.solve(SolverMethod::TridiagMatrix);
+    DenseMatrix<T, 4,4> A = {{86,0,6,4},
+                             {0,95,0,2},
+                             {0,0,54,0},
+                             {4,4,0,50}};
+    CSR A_csr(A);
+    std::vector<double> b = {1,1,1,1};
+    std::vector<double> x_0 = {0, 0, 0, 0};
 
+    JacobiSolver __solver(A_csr, b, x_0);
+    __solver.solve(1e-12);
+    auto x = __solver.get_solution();
 
-    // x[i] = i*(n+1-i)/2
-//    bool isRight = true;
-//    for (int i = 0; i < n; ++i) {
-//        double expected = (i+1) * (n - i) / 2.0;
-//        if (std::abs(resp.yield[i] - expected) > TestStuff::EPSILON) {
-//            std::cout << "fail at " << i << " of x, got " << resp.yield[i] << ", expected " << expected << std::endl;
-//            isRight = false;
-//            break;
-//        }
-//    }
+    std::ofstream out("graphs.txt");
+    out << "tau,iters\n";
+    auto step = 0.001;
+    for (double tau = 1e-5; tau < 0.021; tau += step) {
+        SimpleIterationSolver solver(A_csr,b,x_0);
 
-//    copy(resp.yield.begin(), resp.yield.end(), std::ostream_iterator<double>(std::cout, ", "));
+        solver.solve_by_sol(x, 1e-12, 1000, tau);
+        out << tau << "," << solver.get_iterations_count() << "\n";
+    }
+
+    out.close();
+
     return 0;
 }

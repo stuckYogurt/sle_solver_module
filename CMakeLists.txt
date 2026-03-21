@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 17)
 option(BUILD_TESTS "Build tests" ON)
 option(BUILD_BENCHMARK "Build benchmark" ON)
 
-#add_compile_options(-Wall -Wextra -Wpedantic -O2)
+add_compile_options(-Wall -Wextra -Wpedantic -O2)
 
 add_executable(sle_solver_module main.cpp)
 
