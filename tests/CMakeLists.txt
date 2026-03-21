@@ -8,12 +8,15 @@ set(TEST_SOURCES
         test_matrix_transform.cpp
         test_matrix_solvers.cpp
 )
-add_compile_options(-Wall -Wextra -Wpedantic -O2)
+#add_compile_options(-Wall -Wextra -Wpedantic -O2)
 
 
 if (BUILD_BENCHMARK)
-    add_executable(bench Dense_CSR_benchmark.cpp)
-    target_link_directories(bench PUBLIC ${PROJECT_SOURCE_DIR}/include)
+    add_executable(benchDense Dense_CSR_benchmark.cpp)
+    target_link_directories(benchDense PUBLIC ${PROJECT_SOURCE_DIR}/include)
+
+    add_executable(benchIterative Iterative_methods_benchmark.cpp)
+    target_link_directories(benchIterative PUBLIC ${PROJECT_SOURCE_DIR}/include)
 endif ()
 
 foreach(TEST_FILE IN LISTS TEST_SOURCES)

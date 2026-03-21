@@ -19,6 +19,8 @@ private:
 public:
     CSR() = delete;
 
+    CSR(const CSR& matrix) : N(matrix.N), v(matrix.v), c(matrix.c), r(matrix.r) {}
+
     CSR(std::vector<T>& v, std::vector<size_t>& c, std::vector<size_t>& r) : v(v), c(c), r(r), N(v.size()) {}
 
     explicit CSR(const DenseMatrix<T, n, m>& matrix) : N(0)
@@ -38,23 +40,30 @@ public:
         r[n] = N;
     }
 
-    [[nodiscard]] dims_t dimensions() const {
+    [[nodiscard]]
+    dims_t dimensions() const {
         return {n, m};
     }
 
 
-    [[nodiscard]] T get_v(size_t i) const {
-        return v[i];
+    [[nodiscard]]
+    auto get_v() const {
+        return v;
     }
 
-    [[nodiscard]] size_t get_c(size_t i) const {
-        return c[i];
+    [[nodiscard]]
+    auto get_c() const {
+        return c;
     }
 
-    [[nodiscard]] size_t get_r(size_t i) const {
-        return r[i];
+    [[nodiscard]]
+    auto get_r() const {
+        return r;
     }
 
+    auto get_n() const {return n;}
+
+    [[nodiscard]]
     T operator()(size_t i, size_t j) const {
         for (size_t k = r[i]; k < r[i+1]; k++) {
             if (c[k] == j) {
@@ -64,6 +73,27 @@ public:
         return 0;
     }
 
+    [[nodiscard]]
+    std::vector<T> get_diagonal() const {
+        std::vector<T> diag(std::min(n, m));
+
+        for (size_t i = 0; i < n; ++i) {
+            bool found = false;
+            for (size_t j = r[i]; j < r[i+1]; ++j) {
+                if (c[j] == i) {
+                    diag[i] = v[j];
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                diag[i] = 0;
+            }
+        }
+        return diag;
+    }
+
+    [[nodiscard]]
     std::vector<T> operator*(const std::vector<T>& b) const {
         std::vector<T> result(n, 0);
 

@@ -55,6 +55,11 @@ std::vector<T> operator*(T b, const std::vector<T>& a) {
 }
 
 template<typename T>
+std::vector<T> operator-(const std::vector<T>& a, const std::vector<T>& b) {
+    return a + b * (T)(-1);
+}
+
+template<typename T>
 T norm(const std::vector<T>& v) {
     T sum = 0;
     for (auto val : v) {
